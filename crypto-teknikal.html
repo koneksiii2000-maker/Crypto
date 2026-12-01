@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050816"><title>Crypto Teknikal – AI Trading Bot Pro</title>
+<style>
+:root{--bg:#050816;--card:#0a1128;--line:#1a2750;--tx:#e8edff;--mut:#8f9bc4;--g:#13e86b;--r:#ff3b4e;--b:#2a7bff;--y:#ffc233;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html,body{background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif}
+body{padding:env(safe-area-inset-top,0) 10px calc(env(safe-area-inset-bottom,0) + 16px);max-width:720px;margin:auto}
+.card{background:linear-gradient(160deg,#0b1430,#070c20);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}
+header{padding:10px 0}.logo{width:38px;height:38px;border-radius:50%;border:7px solid #c13bff;border-right-color:var(--b)}
+.brand b{font-size:17px;display:block;line-height:1}.brand small{color:var(--mut);font-size:11px}
+.clock{text-align:right;font-weight:700;font-size:15px}.clock small{display:block;color:var(--mut);font-weight:400;font-size:11px}
+.live{color:var(--g);font-size:12px}.live:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:4px}
+.live.off{color:var(--r)}.live.off:before{background:var(--r)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+nav button{flex:none;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 12px;font-size:12px}
+nav button.on{background:#1b5fe0;border-color:#3b82ff}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}.stats .card{margin:0}
+.stats .big{grid-column:1/-1;border-color:#0f7a3c}
+.lbl{color:var(--mut);font-size:12px}.val{font-size:22px;font-weight:700}.big .val{font-size:34px;color:var(--g)}
+.up{color:var(--g)}.dn{color:var(--r)}
+.tf button,.sel{background:#0e1738;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:5px 8px;font-size:12px}
+.tf{display:flex;gap:4px;flex-wrap:wrap}.tf button.on{background:#1b5fe0}
+canvas{width:100%;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{color:var(--mut);font-weight:500;text-align:left;padding:5px 2px}
+td{padding:7px 2px;border-top:1px solid #121c3d}.tr{text-align:right}
+.g2{display:grid;grid-template-columns:1fr;gap:0}@media(min-width:620px){.g2{grid-template-columns:1fr 1fr;gap:8px}}
+.gauge{position:relative;width:130px;height:90px;flex:none}.gauge b{position:absolute;inset:34px 0 0;text-align:center;font-size:30px}
+.gauge small{position:absolute;left:0;right:0;bottom:-16px;text-align:center}
+ul.ck{list-style:none;padding:0;font-size:13px}ul.ck li{padding:3px 0}ul.ck li:before{content:"✔";display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--g);color:#032;text-align:center;font-size:11px;line-height:18px;margin-right:8px}
+ul.ck li.no:before{content:"✖";background:var(--r);color:#fff}
+.sig{border-radius:8px;text-align:center;font-size:26px;font-weight:800;padding:10px;margin:8px 0;background:#10a53f}
+.sig.SELL{background:#c4283a}.sig.WAIT{background:#3a4468}
+.sl div{padding:3px 0;font-size:14px}
+.rings{display:flex;justify-content:space-around;text-align:center;font-size:12px}
+.ring{position:relative;width:84px;height:84px;margin:auto}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
+.badge{border:1px solid var(--g);color:var(--g);border-radius:6px;padding:2px 8px;font-size:12px}
+.note{color:var(--mut);font-size:11px;text-align:center;margin-top:6px;line-height:1.5}
+</style></head><body>
+<header class="row sp">
+ <div class="row"><div class="logo"></div><div class="brand"><b>CRYPTO TEKNIKAL</b><small>AI Trading Bot Pro</small></div></div>
+ <div class="clock"><span class="live" id="live">Live</span><span id="clk">--</span><small>WIB</small></div>
+</header>
+<nav><button class="on">🏠 Dashboard</button><button>Analisa</button><button>Signal</button><button>Portfolio</button><button>Riwayat</button><button id="reset">Reset data</button></nav>
+
+<div class="stats">
+ <div class="card big"><div class="lbl">Total Profit (simulasi)</div><div class="val" id="tp">$0.00</div><div class="up" id="tpp">0%</div></div>
+ <div class="card"><div class="lbl">Saldo Akun</div><div class="val" id="bal">$100</div><div class="lbl" id="idr">≈ Rp 0</div></div>
+ <div class="card"><div class="lbl">Win Rate</div><div class="val" id="wr">–</div><div class="lbl" id="wrn">(0/0)</div></div>
+ <div class="card"><div class="lbl">Profit Hari Ini</div><div class="val" id="pt">$0.00</div><div class="up" id="ptp">0%</div></div>
+ <div class="card"><div class="lbl">Uptime</div><div class="val" id="up">0m</div><div class="lbl">Bot aktif</div></div>
+</div>
+
+<div class="card">
+ <div class="row sp" style="margin-bottom:8px"><select class="sel" id="sym"></select>
+ <div class="tf" id="tf"></div></div>
+ <div class="row sp"><b id="px" style="font-size:20px">–</b><span id="chg"></span></div>
+ <canvas id="ch" height="300"></canvas>
+</div>
+
+<div class="card"><div class="row sp" style="margin-bottom:6px"><b>Market Overview</b><span class="badge">Live</span></div>
+<table><thead><tr><th>Pair</th><th class="tr">Harga</th><th class="tr">24j %</th><th class="tr">Volume</th></tr></thead><tbody id="mk"></tbody></table></div>
+
+<div class="g2">
+<div class="card"><div class="row sp"><b id="tat">Analisa Teknikal</b><span class="badge" id="trend">–</span></div>
+ <div class="row" style="margin-top:14px;align-items:flex-start">
+  <div class="gauge"><svg viewBox="0 0 130 70" width="130"><path d="M10 65A55 55 0 0 1 120 65" fill="none" stroke="#25305a" stroke-width="12" stroke-linecap="round"/><path id="ga" d="M10 65A55 55 0 0 1 120 65" fill="none" stroke="#13e86b" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b id="sc">0%</b><small>Score</small></div>
+  <ul class="ck" id="ck"></ul></div></div>
+<div class="card sl"><b>⚡ Signal Trading</b><div class="sig" id="sig">WAIT</div>
+ <div id="en"></div><div id="t1" class="up"></div><div id="t2" class="up"></div><div id="sl" class="dn"></div></div>
+</div>
+
+<div class="card"><div class="row sp"><b>Grafik Profit Akumulasi</b><span class="badge" id="acc">$0</span></div><canvas id="pc" height="170"></canvas></div>
+
+<div class="card"><b>Riwayat Trading Terbaru</b>
+<table><thead><tr><th>Waktu</th><th>Pair</th><th>Aksi</th><th>Harga</th><th class="tr">Profit</th></tr></thead><tbody id="hs"></tbody></table></div>
+
+<div class="card"><b>AI Bot Performance</b>
+<div class="rings" style="margin-top:10px" id="rg"></div>
+<div style="text-align:center;margin-top:10px">Total Trade <b id="tt">0</b> · <span class="up">Profit: <span id="tw">0</span></span> · <span class="dn">Loss: <span id="tl">0</span></span></div></div>
+
+<p class="note">Data harga live dari Binance (API publik). Trading di aplikasi ini adalah <b>simulasi (paper trading)</b>, bukan eksekusi order sungguhan.<br>Sinyal bersifat analisa teknikal, bukan jaminan profit atau saran keuangan.</p>
+
+<script>
+const $=id=>document.getElementById(id),API='https://api.binance.com/api/v3/',
+PAIRS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','DOGEUSDT'],TFS=['1m','5m','15m','1h','4h','1d'],
+IDR=16500,START=100,T0=Date.now();
+let sym='BTCUSDT',tf='15m',K=[],last=null,S=load();
+function load(){try{return JSON.parse(localStorage.getItem('ct2')||'')||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem('ct2',JSON.stringify(S))}catch(e){}}
+S.trades=S.trades||[];S.open=S.open||{};
+const f=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dp=p=>p<1?f(p,4):f(p,2),nm=s=>s.replace('USDT','/USDT');
+$('sym').innerHTML=PAIRS.map(p=>`<option value="${p}">${nm(p)}</option>`).join('');
+$('tf').innerHTML=TFS.map(t=>`<button data-t="${t}" class="${t==tf?'on':''}">${t.toUpperCase()}</button>`).join('');
+$('sym').onchange=e=>{sym=e.target.value;tick()};
+$('tf').onclick=e=>{if(!e.target.dataset.t)return;tf=e.target.dataset.t;[...$('tf').children].forEach(b=>b.classList.toggle('on',b.dataset.t==tf));tick()};
+$('reset').onclick=()=>{if(confirm('Hapus semua riwayat simulasi?')){S={trades:[],open:{}};save();render()}};
+setInterval(()=>{$('clk').textContent=new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).replace(/\./g,':');
+ const m=Math.floor((Date.now()-T0)/6e4);$('up').textContent=m>=60?Math.floor(m/60)+'j '+m%60+'m':m+'m'},1000);
+
+// ---- indikator
+const ema=(a,n)=>{const k=2/(n+1);let e=a[0];return a.map((v,i)=>i?(e=v*k+e*(1-k)):e)};
+function rsi(c,n=14){let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}g/=n;l/=n;
+ for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}return l?100-100/(1+g/l):100}
+function analyze(k){
+ const c=k.map(x=>x.c),e20=ema(c,20),e50=ema(c,50),m12=ema(c,12),m26=ema(c,26),ml=m12.map((v,i)=>v-m26[i]),sg=ema(ml,9),
+ n=c.length-1,hist=ml[n]-sg[n],r=rsi(c),vols=k.map(x=>x.v),va=vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20,
+ lo=Math.min(...k.slice(-40).map(x=>x.l)),hi=Math.max(...k.slice(-40).map(x=>x.h)),p=c[n];
+ const ch=[
+  [e20[n]>e50[n]&&p>e20[n],25,'Trend Utama : '+(e20[n]>e50[n]?'Naik':'Turun')],
+  [r>45&&r<70,15,'RSI : '+r.toFixed(1)+(r>=70?' (Overbought)':r<=30?' (Oversold)':' (Normal)')],
+  [hist>0,25,'MACD : '+(hist>0?'Positif':'Negatif')],
+  [k[n].v>va,15,'Volume : '+(k[n].v>va?'Tinggi':'Rendah')],
+  [p>lo+(hi-lo)*.3,10,'Support : $'+dp(lo)],
+  [p<hi-(hi-lo)*.05,10,'Resistance : $'+dp(hi)]];
+ const s=ch.reduce((a,x)=>a+(x[0]?x[1]:0),0),dir=s>=65?'BUY':s<=35?'SELL':'WAIT';
+ return{ch,s,dir,score:dir=='SELL'?100-s:s,e20,e50,lo,hi,p,atr:0}}
+
+// ---- paper trading
+function paper(sy,a,p){
+ const o=S.open[sy],now=Date.now();
+ if(o){const pnlPct=(o.side=='BUY'?(p-o.e)/o.e:(o.e-p)/o.e),hitTP=o.side=='BUY'?p>=o.tp:p<=o.tp,hitSL=o.side=='BUY'?p<=o.sl:p>=o.sl;
+  if(hitTP||hitSL||now-o.t>6*3600e3){const usd=o.size*pnlPct;S.trades.push({t:now,sy,side:o.side,px:o.e,usd,win:usd>0});delete S.open[sy];save()}}
+ else if(a.dir!='WAIT'&&a.score>=70&&!(S.cool&&S.cool[sy]>now)){
+  const bal=START+S.trades.reduce((x,t)=>x+t.usd,0),b=a.dir=='BUY';
+  S.open[sy]={side:a.dir,e:p,tp:p*(b?1.007:.993),sl:p*(b?.991:1.009),size:Math.max(bal,10)*5,t:now};
+  S.cool=S.cool||{};S.cool[sy]=now+15*6e4;save()}}
+
+// ---- gambar
+function candles(){
+ const cv=$('ch'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=300;cv.width=W*dpr;cv.height=H*dpr;
+ const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+ const d=K.slice(-60),a=last,e20=a.e20.slice(-60),e50=a.e50.slice(-60),pw=52,cw=(W-pw)/d.length,vh=50,ch=H-vh-22;
+ const hi=Math.max(...d.map(v=>v.h)),lo=Math.min(...d.map(v=>v.l)),vm=Math.max(...d.map(v=>v.v)),Y=v=>ch-(v-lo)/(hi-lo||1)*(ch-10)-4;
+ x.font='11px system-ui';x.textAlign='left';
+ for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4,y=Y(v);x.strokeStyle='#14204a';x.beginPath();x.moveTo(0,y);x.lineTo(W-pw,y);x.stroke();x.fillStyle='#b7c2ea';x.fillText(dp(v),W-pw+4,y+4)}
+ d.forEach((v,i)=>{const up=v.c>=v.o,col=up?'#13e86b':'#ff3b4e',cx=i*cw+cw/2;x.fillStyle=x.strokeStyle=col;
+  x.beginPath();x.moveTo(cx,Y(v.h));x.lineTo(cx,Y(v.l));x.stroke();
+  const t=Y(Math.max(v.o,v.c)),h=Math.max(1,Math.abs(Y(v.o)-Y(v.c)));x.fillRect(cx-cw*.35,t,cw*.7,h);
+  x.globalAlpha=.7;x.fillRect(cx-cw*.35,H-18-v.v/vm*vh,cw*.7,v.v/vm*vh);x.globalAlpha=1});
+ [[e20,'#ffc233'],[e50,'#b44cff']].forEach(([s,c])=>{x.strokeStyle=c;x.lineWidth=1.5;x.beginPath();s.forEach((v,i)=>i?x.lineTo(i*cw+cw/2,Y(v)):x.moveTo(cw/2,Y(v)));x.stroke();x.lineWidth=1});
+ const py=Y(a.p);x.fillStyle='#13e86b';x.fillRect(W-pw,py-9,pw,18);x.fillStyle='#021';x.fillText(dp(a.p),W-pw+3,py+4);
+ x.fillStyle='#b7c2ea';[0,.5,1].forEach(q=>{const i=Math.min(d.length-1,Math.round(q*(d.length-1)));x.fillText(new Date(d[i].t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hour12:false}).replace('.',':'),Math.max(0,i*cw-(q==1?30:0)),H-4)})}
+function profitChart(){
+ const cv=$('pc'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=170;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ let c=0;const pts=[0,...S.trades.map(t=>c+=t.usd)];const mx=Math.max(1,...pts),mn=Math.min(0,...pts);
+ const X=i=>10+i/Math.max(1,pts.length-1)*(W-60),Y=v=>H-22-(v-mn)/(mx-mn||1)*(H-40);
+ x.strokeStyle='#14204a';x.fillStyle='#b7c2ea';x.font='11px system-ui';
+ for(let i=0;i<4;i++){const v=mn+(mx-mn)*i/3,y=Y(v);x.beginPath();x.moveTo(0,y);x.lineTo(W-48,y);x.stroke();x.fillText(f(v,0),W-44,y+4)}
+ if(pts.length<2){x.fillText('Menunggu trade pertama dari bot…',20,H/2);return}
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(19,232,107,.55)');g.addColorStop(1,'rgba(19,232,107,0)');
+ x.beginPath();pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle='#13e86b';x.lineWidth=2;x.stroke();
+ x.lineTo(X(pts.length-1),Y(mn));x.lineTo(X(0),Y(mn));x.fillStyle=g;x.fill()}
+function ring(p,c,t){const r=34,L=2*Math.PI*r;return`<div><div class="ring"><svg viewBox="0 0 84 84" width="84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#25305a" stroke-width="7"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L*p/100} ${L}" transform="rotate(-90 42 42)"/></svg><b>${p}%</b></div>${t}</div>`}
+
+function render(){
+ const T=S.trades,tot=T.reduce((a,t)=>a+t.usd,0),bal=START+tot,w=T.filter(t=>t.win).length,l=T.length-w,
+ day=new Date().toDateString(),td=T.filter(t=>new Date(t.t).toDateString()==day).reduce((a,t)=>a+t.usd,0),sg=v=>(v>=0?'+':'-')+'$'+f(Math.abs(v));
+ $('tp').textContent=sg(tot).replace('+','$').replace('-$','-$');$('tp').className='val '+(tot<0?'dn':'');$('tpp').textContent=(tot>=0?'▲ +':'▼ ')+f(tot/START*100)+'%';
+ $('bal').textContent='$'+f(bal);$('idr').textContent='≈ Rp '+f(bal*IDR/1e6,1)+' Jt';
+ $('wr').textContent=T.length?f(w/T.length*100,1)+'%':'–';$('wrn').textContent=`(${w}/${T.length})`;
+ $('pt').textContent=sg(td);$('ptp').textContent=(td>=0?'▲ +':'▼ ')+f(td/START*100)+'%';
+ $('acc').textContent='$'+f(tot);$('tt').textContent=T.length;$('tw').textContent=w;$('tl').textContent=l;
+ const wp=T.length?Math.round(w/T.length*100):0;$('rg').innerHTML=ring(wp,'#13e86b','Akurasi Signal')+ring(wp,'#13e86b','Take Profit')+ring(100-(T.length?wp:100),'#ff3b4e','Stop Loss');
+ $('hs').innerHTML=T.slice(-5).reverse().map(t=>`<tr><td>${new Date(t.t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).replace('.',':')}</td><td>${nm(t.sy)}</td><td class="${t.side=='BUY'?'up':'dn'}"><b>${t.side}</b></td><td>$${dp(t.px)}</td><td class="tr ${t.usd>=0?'up':'dn'}">${t.usd>=0?'+':'-'}$${f(Math.abs(t.usd))}</td></tr>`).join('')||'<tr><td colspan=5 class="lbl">Belum ada trade.</td></tr>';
+ profitChart()}
+
+async function j(u){const r=await fetch(API+u);if(!r.ok)throw 0;return r.json()}
+async function tick(){
+ try{
+  const [kl,tk]=await Promise.all([j(`klines?symbol=${sym}&interval=${tf}&limit=120`),j('ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(PAIRS)))]);
+  K=kl.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));
+  last=analyze(K);
+  // analisa semua pair untuk paper trading
+  for(const p of PAIRS){if(p==sym){paper(p,last,last.p);continue}
+   try{const kk=(await j(`klines?symbol=${p}&interval=${tf}&limit=120`)).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}));const a=analyze(kk);paper(p,a,a.p)}catch(e){}}
+  $('live').textContent='Live Trading';$('live').className='live';
+  const t=tk.find(x=>x.symbol==sym);$('px').textContent='$'+dp(last.p);$('chg').textContent=`${t.priceChange>=0?'+':''}${dp(+t.priceChange)} (${t.priceChangePercent>=0?'+':''}${f(t.priceChangePercent)}%)`;$('chg').className=t.priceChange>=0?'up':'dn';
+  $('mk').innerHTML=PAIRS.map(p=>{const x=tk.find(z=>z.symbol==p);return`<tr><td>${nm(p)}</td><td class="tr">${dp(+x.lastPrice)}</td><td class="tr ${x.priceChangePercent>=0?'up':'dn'}">${x.priceChangePercent>=0?'+':''}${f(x.priceChangePercent)}%</td><td class="tr">$${f(x.quoteVolume/1e9,2)}B</td></tr>`}).join('');
+  const a=last,b=a.dir=='SELL',p=a.p,m=b?-1:1;
+  $('tat').textContent='Analisa Teknikal – '+nm(sym);$('trend').textContent='TREND : '+(a.e20[a.e20.length-1]>a.e50[a.e50.length-1]?'BULLISH ▲':'BEARISH ▼');
+  $('sc').textContent=a.score+'%';$('ga').setAttribute('stroke-dasharray',a.score+' 100');$('ga').setAttribute('stroke',a.score>=65?'#13e86b':a.score>=45?'#ffc233':'#ff3b4e');
+  $('ck').innerHTML=a.ch.map(c=>`<li class="${c[0]?'':'no'}">${c[2]}</li>`).join('');
+  $('sig').textContent=a.dir=='BUY'?'▲ BUY':a.dir=='SELL'?'▼ SELL':'⏸ WAIT';$('sig').className='sig '+a.dir;
+  if(a.dir=='WAIT'){$('en').textContent='Tidak ada setup jelas. Menunggu konfirmasi…';['t1','t2','sl'].forEach(i=>$(i).textContent='')}
+  else{const e1=p*(1-.0006*m),e2=p*(1+.0006*m);
+   $('en').innerHTML=`Entry : <b>$${dp(Math.min(e1,e2))} – $${dp(Math.max(e1,e2))}</b>`;
+   $('t1').textContent=`TP1 : $${dp(p*(1+.007*m))} (${m>0?'+':'-'}0.7%)`;$('t2').textContent=`TP2 : $${dp(p*(1+.015*m))} (${m>0?'+':'-'}1.5%)`;$('sl').textContent=`SL : $${dp(p*(1-.009*m))} (-0.9%)`}
+  candles();render()
+ }catch(e){$('live').textContent='Offline';$('live').className='live off'}}
+tick();setInterval(tick,8000);addEventListener('resize',()=>{if(last){candles();profitChart()}});
+</script></body></html>
