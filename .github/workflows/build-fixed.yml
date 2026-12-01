@@ -1,0 +1,191 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Buat proyek Android
+        run: |
+          mkdir -p app/src/main/assets
+          true
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "CryptoTeknikal"
+          include(":app")
+          EOF
+          true
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+          }
+          EOF
+          true
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=true
+          EOF
+          mkdir -p app
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.cryptoteknikal.app"
+              compileSdk = 35
+              defaultConfig {
+                  applicationId = "com.cryptoteknikal.app"
+                  minSdk = 30
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              buildTypes { release { isMinifyEnabled = false } }
+              compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          dependencies { implementation("androidx.webkit:webkit:1.12.1") }
+          EOF
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="Crypto Teknikal"
+                  android:theme="@style/AppTheme">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          mkdir -p app/src/main/java/com/cryptoteknikal/app
+          cat > app/src/main/java/com/cryptoteknikal/app/MainActivity.kt <<'EOF'
+          package com.cryptoteknikal.app
+          
+          import android.app.Activity
+          import android.graphics.Color
+          import android.os.Bundle
+          import android.view.WindowInsets
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebResourceResponse
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.FrameLayout
+          import androidx.webkit.WebViewAssetLoader
+          
+          class MainActivity : Activity() {
+              private lateinit var web: WebView
+          
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  val bg = Color.parseColor("#050816")
+          
+                  val loader = WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+                      .build()
+          
+                  web = WebView(this).apply {
+                      setBackgroundColor(bg)
+                      settings.javaScriptEnabled = true
+                      settings.domStorageEnabled = true
+                      webViewClient = object : WebViewClient() {
+                          override fun shouldInterceptRequest(
+                              view: WebView, request: WebResourceRequest
+                          ): WebResourceResponse? = loader.shouldInterceptRequest(request.url)
+                      }
+                      loadUrl("https://appassets.androidplatform.net/assets/index.html")
+                  }
+          
+                  // Android 15 memaksa edge-to-edge: beri jarak agar konten tidak tertutup status/navigation bar
+                  val root = FrameLayout(this).apply {
+                      setBackgroundColor(bg)
+                      addView(web, FrameLayout.LayoutParams(-1, -1))
+                      setOnApplyWindowInsetsListener { v, insets ->
+                          val b = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                          v.setPadding(b.left, b.top, b.right, b.bottom)
+                          WindowInsets.CONSUMED
+                      }
+                  }
+                  setContentView(root)
+              }
+          
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() {
+                  if (web.canGoBack()) web.goBack() else super.onBackPressed()
+              }
+          }
+          EOF
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/themes.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">#050816</item>
+                  <item name="android:statusBarColor">#050816</item>
+                  <item name="android:navigationBarColor">#050816</item>
+              </style>
+          </resources>
+          EOF
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <resources><color name="ic_bg">#050816</color></resources>
+          EOF
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_fg.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:strokeColor="#C13BFF" android:strokeWidth="9" android:fillColor="#00000000"
+                  android:pathData="M54,30 A24,24 0 1,0 78,54"/>
+              <path android:fillColor="#2A7BFF" android:pathData="M58,32 L80,28 L76,50 L70,44 L56,58 L50,52 L64,38 Z"/>
+          </vector>
+          EOF
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_bg"/>
+              <foreground android:drawable="@drawable/ic_fg"/>
+          </adaptive-icon>
+          EOF
+          cp crypto-teknikal.html app/src/main/assets/index.html
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
+      - name: Rilis APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/debug/app-debug.apk CryptoTeknikal.apk
+          TAG="v${{ github.run_number }}"
+          TITLE="Crypto Teknikal ${TAG}"
+          NOTES="APK siap pasang. Dibuat dari GitHub Actions run #${{ github.run_number }} (attempt ${{ github.run_attempt }})."
+
+          # Jika tag sudah ada (misalnya workflow dijalankan ulang), perbarui
+          # release dan ganti file APK lama, bukan membuat release duplikat.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+            gh release upload "$TAG" CryptoTeknikal.apk --clobber
+          else
+            gh release create "$TAG" CryptoTeknikal.apk --title "$TITLE" --notes "$NOTES"
+          fi
